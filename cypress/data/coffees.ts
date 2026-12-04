@@ -3,6 +3,13 @@ export type Coffee = {
   price: string;
 };
 
+// Item added by the third-coffee promotion. Intentionally excluded from `coffees`, because it is not a menu item.
+
+export const discountedMocha: Coffee = {
+  name: "(Discounted) Mocha",
+  price: "$4.00",
+};
+
 const coffees = {
   espresso: { name: "Espresso", price: "$10.00" },
   cappuccino: { name: "Cappuccino", price: "$19.00" },
