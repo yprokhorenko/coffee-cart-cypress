@@ -10,6 +10,10 @@ export class MenuPage {
     cy.visit("/");
   }
 
+  verifyOpened(): void {
+    cy.location("pathname").should("eq", "/");
+  }
+
   verifyEmptyCartState(): void {
     this.verifyTotal("$0.00");
   }
@@ -33,7 +37,7 @@ export class MenuPage {
   rightClickCoffee(coffee: Coffee): void {
     this.coffeeButton(coffee).rightclick();
   }
-  
+
   /** Clicks each coffee `quantity` times, e.g. espresso x2 -> two clicks. */
   addCoffees(lines: ReadonlyArray<CartLine>): void {
     lines.forEach(({ coffee, quantity }) => {

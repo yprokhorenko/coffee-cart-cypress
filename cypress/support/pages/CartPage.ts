@@ -33,9 +33,14 @@ export class CartPage {
     this.findRow(coffee).find(this.minusButton).click();
   }
 
-  /** Removes the whole row with all its units. */
+  // Removes the whole row with all its units. 
   remove(coffee: Coffee): void {
     this.findRow(coffee).find(this.removeAllButton).click();
+  }
+
+  //Clicks the Total button, which opens the payment dialog.
+  checkout(): void {
+    cy.get(this.totalButton).should("be.visible").click();
   }
 
   verifyEmptyState(): void {

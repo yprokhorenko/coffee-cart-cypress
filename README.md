@@ -90,8 +90,3 @@ Specs call flows and Page Objects; data and utils feed both.
 ## 📊 CI and Allure report
 
 GitHub Actions runs the suite in Chrome (1920×1080) on pushes to `main` and on pull requests, then publishes an [Allure report](https://yprokhorenko.github.io/coffee-cart-cypress/reports/main/) to GitHub Pages. Same-repository PRs get `reports/pr-<PR-number>/`; failure screenshots and report artifacts are attached to each [workflow run](https://github.com/yprokhorenko/coffee-cart-cypress/actions/workflows/e2e.yml).
-
-## 🔭 Not covered yet
-
-Cart preview on hover, title translation on double click, payment form validation, and the `?ad=1` and `?breakable=1` modes. Planned work is tracked in [Issues](https://github.com/yprokhorenko/coffee-cart-cypress/issues).
- 
