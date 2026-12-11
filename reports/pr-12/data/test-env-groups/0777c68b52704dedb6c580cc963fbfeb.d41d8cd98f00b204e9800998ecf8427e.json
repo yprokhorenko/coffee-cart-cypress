@@ -1,0 +1,1 @@
+{"id":"0777c68b52704dedb6c580cc963fbfeb.d41d8cd98f00b204e9800998ecf8427e","fullName":"coffee-cart-cypress:cypress/e2e/cart/cart-reset-after-reload.cy.ts#[TC-06] Cart is cleared after a page reload shows an empty cart after page reload","name":"shows an empty cart after page reload","status":"passed","testResultsByEnv":{"default":"e1c6893c07ccc71c19da107443e42b52"}}
