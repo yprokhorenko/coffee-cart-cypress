@@ -12,6 +12,7 @@
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "test": "npm run cy:run",
+    "test:allure": "cypress run --config-file cypress.allure.config.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -19,6 +20,8 @@
   "keywords": [],
   "author": "",
   "devDependencies": {
+    "allure": "^3.34.1",
+    "allure-cypress": "^3.16.0",
     "cypress": "^16.2.1",
     "prettier": "^3.10.1",
     "typescript": "^7.0.2"

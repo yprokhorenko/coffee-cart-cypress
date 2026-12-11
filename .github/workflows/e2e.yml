@@ -11,15 +11,36 @@ concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
-# Permissions for publishing reports to the gh-pages branch
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  quality:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
   e2e:
     name: Cypress and Allure
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      report-available: ${{ steps.generate-report.outputs.available }}
     env:
       # Directory for raw Allure results
       ALLURE_RESULTS_DIR: allure-results
@@ -28,6 +49,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -38,36 +61,6 @@ jobs:
       - name: Install project dependencies
         run: npm ci
 
-      # >>> Added by Copilot: configure Allure for this workflow run temporarily
-      # Packages and configuration files do not permanently modify the repository.
-      - name: Configure Allure for this run
-        run: |
-          npm install --no-save --package-lock=false allure-cypress@^3.12.2 allure
-
-          cat > cypress.allure.config.ts <<'EOF'
-          import { defineConfig } from "cypress";
-          import { allureCypress } from "allure-cypress/reporter";
-          import baseConfig from "./cypress.config";
-
-          export default defineConfig({
-            ...baseConfig,
-            e2e: {
-              ...baseConfig.e2e,
-              supportFile: "cypress/support/allure.ts",
-              setupNodeEvents(on, config) {
-                allureCypress(on, config, {
-                  resultsDir: "allure-results",
-                });
-                return config;
-              },
-            },
-          });
-          EOF
-
-          printf '%s\n' 'import "allure-cypress";' > cypress/support/allure.ts
-
-      # >>> Added by Copilot: continue after Cypress failures
-      # This allows the workflow to generate and upload the Allure report.
       - name: Cypress run
         id: cypress
         continue-on-error: true
@@ -75,10 +68,10 @@ jobs:
         with:
           install: false
           browser: chrome
-          command: npx cypress run --config-file cypress.allure.config.ts
+          command: npm run test:allure
 
-      # >>> Added by Copilot: generate the Allure HTML report
       - name: Generate Allure report
+        id: generate-report
         if: always() && steps.cypress.outcome != 'cancelled'
         run: |
           if [ -d "$ALLURE_RESULTS_DIR" ] && \
@@ -86,45 +79,24 @@ jobs:
             npx allure generate "$ALLURE_RESULTS_DIR" \
               --clean \
               --output "$ALLURE_REPORT_DIR"
+            echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "Allure results were not generated; skipping HTML report."
+            echo "available=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # >>> Added by Copilot: upload the Allure report as an artifact
-      # The artifact is available on the page for this Actions run.
       - name: Upload Allure report
-        if: always() && steps.cypress.outcome != 'cancelled'
+        if: always() && steps.generate-report.outputs.available == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: allure-report-${{ github.run_number }}
+          name: allure-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: allure-report
-          if-no-files-found: ignore
           retention-days: 30
 
-      # >>> Added by Copilot: publish the report to a dedicated gh-pages directory
-      # Reports from fork pull requests remain available only as Actions artifacts.
-      - name: Publish Allure report to GitHub Pages
-        if: >-
-          always() &&
-          steps.cypress.outcome != 'cancelled' &&
-          hashFiles('allure-report/index.html') != '' &&
-          (github.event_name != 'pull_request' ||
-          github.event.pull_request.head.repo.full_name == github.repository)
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./allure-report
-          destination_dir: reports/${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'main' }}
-          keep_files: true
-          commit_message: "docs: publish Allure report for run ${{ github.run_number }}"
-
-      # >>> Added by Copilot: fail the workflow if Cypress tests failed
       - name: Fail workflow if Cypress tests failed
         if: always() && steps.cypress.outcome == 'failure'
         run: exit 1
 
-      # Upload screenshots when Cypress tests fail
       - name: Upload screenshots (failures only)
         if: always() && steps.cypress.outcome == 'failure'
         uses: actions/upload-artifact@v4
@@ -133,3 +105,34 @@ jobs:
           path: cypress/screenshots
           if-no-files-found: ignore
           retention-days: 2
+
+  publish:
+    name: Publish Allure report
+    needs: e2e
+    if: >-
+      always() &&
+      needs.e2e.outputs.report-available == 'true' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-publish
+      cancel-in-progress: false
+    steps:
+      - name: Download Allure report
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: allure-report
+
+      - name: Publish Allure report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./allure-report
+          destination_dir: reports/${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+          keep_files: true
+          commit_message: "docs: publish Allure report for run ${{ github.run_number }}"
