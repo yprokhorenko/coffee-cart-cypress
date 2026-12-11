@@ -3,6 +3,7 @@
  * @issue https://github.com/yprokhorenko/coffee-cart-cypress/issues/3
  */
 
+import * as allure from "allure-js-commons";
 import coffees from "../../data/coffees";
 import { AddToCartModal, Header, MenuPage } from "../../support";
 import { cartLine, formatTotal } from "../../support/utils/cart";
@@ -19,6 +20,9 @@ describe("[TC-03] Adding a coffee via right click requires confirmation", () => 
   });
 
   it("adds Mocha after confirming", () => {
+    allure.severity("minor");
+    allure.tags("menu", "cart", "confirmation");
+
     menuPage.rightClickCoffee(coffees.mocha);
     addToCartModal.accept(coffees.mocha);
 
@@ -27,6 +31,9 @@ describe("[TC-03] Adding a coffee via right click requires confirmation", () => 
   });
 
   it("does not add Mocha after declining", () => {
+    allure.severity("minor");
+    allure.tags("menu", "cart", "confirmation");
+
     menuPage.rightClickCoffee(coffees.mocha);
     addToCartModal.decline(coffees.mocha);
 

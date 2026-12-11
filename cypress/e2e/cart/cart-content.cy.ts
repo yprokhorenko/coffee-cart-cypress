@@ -3,6 +3,7 @@
  * @issue https://github.com/yprokhorenko/coffee-cart-cypress/issues/4
  */
 
+import * as allure from "allure-js-commons";
 import coffees from "../../data/coffees";
 import { CartPage, Header } from "../../support";
 import { cartLine } from "../../support/utils/cart";
@@ -13,6 +14,9 @@ const header = new Header();
 
 describe("[TC-04] Cart page shows the empty state and order contents", () => {
   it("shows the empty-cart message when opening /cart with no items", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     cartPage.visit();
 
     cartPage.verifyEmptyState();
@@ -20,6 +24,9 @@ describe("[TC-04] Cart page shows the empty state and order contents", () => {
   });
 
   it("shows each added coffee with its quantity, subtotal, and correct total", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     const lines = [cartLine(coffees.espresso), cartLine(coffees.mocha)];
 
     // Preconditions (empty cart, counter) are covered by TC-01/TC-02
@@ -31,6 +38,9 @@ describe("[TC-04] Cart page shows the empty state and order contents", () => {
   });
 
   it("merges repeated additions into one row with the right quantity and subtotal", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     // Two cups only; promotion behavior is covered by TC-07.
     const lines = [cartLine(coffees.espresso, 2)];
 

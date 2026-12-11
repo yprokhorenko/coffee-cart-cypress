@@ -3,6 +3,7 @@
  * @issue https://github.com/yprokhorenko/coffee-cart-cypress/issues/8
  */
 
+import * as allure from "allure-js-commons";
 import coffees from "../../data/coffees";
 import customers from "../../data/customers";
 import {
@@ -26,6 +27,9 @@ const CONFIRMATION =
 
 describe("[TC-08] Checkout submits the order with the correct contents and total", () => {
   it("submits the order, confirms it, and empties the cart", () => {
+    allure.severity("critical");
+    allure.tags("checkout", "cart");
+
     const lines = [cartLine(coffees.espresso), cartLine(coffees.mocha)];
 
     // Steps 1-3: the cart holds exactly what is about to be ordered ($18.00).

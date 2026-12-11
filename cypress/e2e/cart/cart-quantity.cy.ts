@@ -3,6 +3,7 @@
  * @issue https://github.com/yprokhorenko/coffee-cart-cypress/issues/5
  */
 
+import * as allure from "allure-js-commons";
 import coffees from "../../data/coffees";
 import { CartPage, Header } from "../../support";
 import { openCartWith } from "../../support/flows";
@@ -14,6 +15,9 @@ const header = new Header();
 // Keep these scenarios below the promotion threshold; TC-07 covers the promotion.
 describe("[TC-05] Cart quantity controls update totals and remove items", () => {
   it("increases the quantity and updates subtotal and total", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     openCartWith([cartLine(coffees.espresso)]);
 
     cartPage.increase(coffees.espresso);
@@ -25,6 +29,9 @@ describe("[TC-05] Cart quantity controls update totals and remove items", () => 
   });
 
   it("removes the item when the quantity reaches zero", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     openCartWith([cartLine(coffees.espresso)]);
 
     // Quantity is 1, so a single press of "-" removes the item.
@@ -35,6 +42,9 @@ describe("[TC-05] Cart quantity controls update totals and remove items", () => 
   });
 
   it("removes all units with the delete button", () => {
+    allure.severity("critical");
+    allure.tags("cart");
+
     openCartWith([cartLine(coffees.espresso, 2)]);
 
     cartPage.remove(coffees.espresso);
