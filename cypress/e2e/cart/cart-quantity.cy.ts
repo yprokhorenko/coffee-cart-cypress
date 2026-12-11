@@ -11,8 +11,7 @@ import { cartLine, countItems } from "../../support/utils/cart";
 const cartPage = new CartPage();
 const header = new Header();
 
-// Keep every scenario at 2 cups of Espresso or fewer: the promotion appears
-// at 3 cups, and it is not confirmed that "+" in the cart does not trigger it.
+// Keep these scenarios below the promotion threshold; TC-07 covers the promotion.
 describe("[TC-05] Cart quantity controls update totals and remove items", () => {
   it("increases the quantity and updates subtotal and total", () => {
     openCartWith([cartLine(coffees.espresso)]);

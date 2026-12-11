@@ -22,7 +22,7 @@ describe("[TC-04] Cart page shows the empty state and order contents", () => {
   it("shows each added coffee with its quantity, subtotal, and correct total", () => {
     const lines = [cartLine(coffees.espresso), cartLine(coffees.mocha)];
 
-    // Preconditions (empty cart, counter) are covered by TC-01/TC-02,
+    // Preconditions (empty cart, counter) are covered by TC-01/TC-02
 
     openCartWith(lines);
 
@@ -31,7 +31,8 @@ describe("[TC-04] Cart page shows the empty state and order contents", () => {
   });
 
   it("merges repeated additions into one row with the right quantity and subtotal", () => {
-    const lines = [cartLine(coffees.espresso, 2), cartLine(coffees.mocha)];
+    // Two cups only; promotion behavior is covered by TC-07.
+    const lines = [cartLine(coffees.espresso, 2)];
 
     openCartWith(lines);
 
